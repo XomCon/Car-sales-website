@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Account</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(to right, #ffdde1, #fbb1bd, #f78fb3);
+      color: #2c2c2c;
+      font-family: 'creato display', sans-serif;
+    }
+
+    @font-face {
+      font-family: 'creato display';
+      src: url('./creato_display/CreatoDisplay-Medium.otf');
+    }
+
+    @font-face {
+      font-family: 'rosaline';
+      src: url('./rosaline_4/Rosaline.otf');
+    }
+
+    h2 {
+      font-family: 'rosaline';
+      color: #6a1b4d;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .account-card {
+      background-color: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(236, 64, 122, 0.3);
+      max-width: 500px;
+      margin: auto;
+      padding: 30px;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: #880e4f;
+    }
+
+    .btn-success {
+      background-color: #ec407a;
+      border-color: #ec407a;
+    }
+
+    .btn-success:hover {
+      background-color: #f06292;
+      border-color: #f06292;
+    }
+
+    .btn-danger {
+      background-color: #d81b60;
+      border-color: #d81b60;
+    }
+
+    .btn-danger:hover {
+      background-color: #c2185b;
+      border-color: #c2185b;
+    }
+
+    .form-control {
+      border-radius: 8px;
+      border: 1px solid #ec407a;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <h2>My Account</h2>
+    <div id="accountInfo" class="account-card"></div>
+    <div class="text-center mt-4">
+      <a href="index.html" class="btn btn-secondary">⬅ Back to Home</a>
+    </div>
+  </div>    
+
+  <script>
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    const currentUser = localStorage.getItem('userLogin') || '';
+    const accountInfo = document.getElementById("accountInfo");
+
+    if (!currentUser) {
+      accountInfo.innerHTML = '<div class="alert alert-danger text-center">⚠️ You are not logged in.</div>';
+    } else {
+      const user = users.find(u => u.username === currentUser);
+      if (!user) {
+        accountInfo.innerHTML = '<div class="alert alert-warning text-center">User not found.</div>';
+      } else {
+        accountInfo.innerHTML = `
+          <div class="mb-3">
+            <p><span class="info-label">👤 Username:</span> ${user.username}</p>
+            <p><span class="info-label">🔒 Password:</span> ${user.password}</p>
+          </div>
+          <div class="mb-3">
+            <label for="newPass" class="form-label info-label">🔄 Change Password:</label>
+            <input type="password" id="newPass" class="form-control" placeholder="Enter new password">
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-success" onclick="changePassword()">Update</button>
+            <button class="btn btn-danger" onclick="deleteAccount()">Delete Account</button>
+          </div>
+        `;
+      }
+    }
+
+    function changePassword() {
+      const newPass = document.getElementById("newPass").value.trim();
+      if (!newPass) return alert("Please enter a new password.");
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const index = users.findIndex(u => u.username === currentUser);
+      if (index !== -1) {
+        users[index].password = newPass;
+        localStorage.setItem('users', JSON.stringify(users));
+        alert("✅ Password updated.");
+        location.reload();
+      }
+    }
+
+    function deleteAccount() {
+      if (!confirm("❗ Are you sure you want to delete your account?")) return;
+      let users = JSON.parse(localStorage.getItem('users') || '[]');
+      users = users.filter(u => u.username !== currentUser);
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.removeItem('userLogin');
+      alert("🗑️ Account deleted.");
+      window.location.href = "index.html";
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
